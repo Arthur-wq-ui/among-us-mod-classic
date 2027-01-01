@@ -1,30 +1,35 @@
 
+
 name: Build Among Us Nostalgia Mod
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET
+      - name: Extract project ZIP
+        run: |
+          unzip -q AprilNostalgia_ToggleOnly_FullProject.zip -d project
+
+      - name: Install .NET 6
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
 
-      - name: Extract project ZIP
-        run: unzip AprilNostalgia_GitHubBuild.zip
+      - name: Build plugin
+        run: dotnet build project/NostalgiaMod.csproj --configuration Release
 
-      - name: Compile mod
-        run: dotnet build AprilNostalgia/NostalgiaMod.csproj -c Release
-
-      - name: Upload compiled DLL
+      - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
-          name: AprilNostalgia-DLL
-          path: AprilNostalgia/bin/Release/net6.0/*.dll
+          name: NostalgiaMod-ToggleOnly-DLL
+          path: project/bin/Release/net6.0/NostalgiaMod.dll
+          if-no-files-found: error
