@@ -1,0 +1,30 @@
+
+name: Build Among Us Nostalgia Mod
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Extract project ZIP
+        run: unzip AprilNostalgia_GitHubBuild.zip
+
+      - name: Compile mod
+        run: dotnet build AprilNostalgia/NostalgiaMod.csproj -c Release
+
+      - name: Upload compiled DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: AprilNostalgia-DLL
+          path: AprilNostalgia/bin/Release/net6.0/*.dll
